@@ -1,0 +1,247 @@
+{% extends 'smartshop/base.html' %}
+
+{% block title %}{{ product.name }} - SmartShop{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">{{ product.category.name }}</a></li>
+            <li class="breadcrumb-item active">{{ product.name }}</li>
+        </ol>
+    </nav>
+    
+    <div class="row">
+        <!-- Product Image -->
+        <div class="col-md-5 mb-4">
+            <div class="card shadow">
+                {% if product.image %}
+                <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}" style="height: 350px; object-fit: cover;">
+                {% elif 'Headphone' in product.name %}
+                <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500&h=350&fit=crop" class="card-img-top" alt="{{ product.name }}" style="height: 350px; object-fit: cover;">
+                {% elif 'Watch' in product.name %}
+                <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500&h=350&fit=crop" class="card-img-top" alt="{{ product.name }}" style="height: 350px; object-fit: cover;">
+                {% elif 'Power Bank' in product.name %}
+                <img src="https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?w=500&h=350&fit=crop" class="card-img-top" alt="{{ product.name }}" style="height: 350px; object-fit: cover;">
+                {% elif 'Mouse' in product.name %}
+                <img src="https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=500&h=350&fit=crop" class="card-img-top" alt="{{ product.name }}" style="height: 350px; object-fit: cover;">
+                {% elif 'USB' in product.name or 'Hub' in product.name %}
+                <img src="https://images.unsplash.com/photo-1625723044792-44de16ccb4e9?w=500&h=350&fit=crop" class="card-img-top" alt="{{ product.name }}" style="height: 350px; object-fit: cover;">
+                {% elif 'T-Shirt' in product.name or 'Shirt' in product.name %}
+                <img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=500&h=350&fit=crop" class="card-img-top" alt="{{ product.name }}" style="height: 350px; object-fit: cover;">
+                {% elif 'Jeans' in product.name %}
+                <img src="https://images.unsplash.com/photo-1542272604-787c3835535d?w=500&h=350&fit=crop" class="card-img-top" alt="{{ product.name }}" style="height: 350px; object-fit: cover;">
+                {% elif 'Running' in product.name or 'Shoes' in product.name %}
+                <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500&h=350&fit=crop" class="card-img-top" alt="{{ product.name }}" style="height: 350px; object-fit: cover;">
+                {% elif 'Jacket' in product.name %}
+                <img src="https://images.unsplash.com/photo-1551028719-00167b16eac5?w=500&h=350&fit=crop" class="card-img-top" alt="{{ product.name }}" style="height: 350px; object-fit: cover;">
+                {% elif product.category.name == 'Electronics' %}
+                <img src="https://images.unsplash.com/photo-1498049794561-7780e7231661?w=500&h=350&fit=crop" class="card-img-top" alt="{{ product.name }}" style="height: 350px; object-fit: cover;">
+                {% elif product.category.name == 'Clothing' %}
+                <img src="https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?w=500&h=350&fit=crop" class="card-img-top" alt="{{ product.name }}" style="height: 350px; object-fit: cover;">
+                {% elif product.category.name == 'Books' %}
+                <img src="https://images.unsplash.com/photo-1512820790803-83ca734da794?w=500&h=350&fit=crop" class="card-img-top" alt="{{ product.name }}" style="height: 350px; object-fit: cover;">
+                {% elif product.category.name == 'Home & Garden' %}
+                <img src="https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=500&h=350&fit=crop" class="card-img-top" alt="{{ product.name }}" style="height: 350px; object-fit: cover;">
+                {% elif product.category.name == 'Sports' %}
+                <img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=500&h=350&fit=crop" class="card-img-top" alt="{{ product.name }}" style="height: 350px; object-fit: cover;">
+                {% else %}
+                <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500&h=350&fit=crop" class="card-img-top" alt="{{ product.name }}" style="height: 350px; object-fit: cover;">
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Product Details -->
+        <div class="col-md-7">
+            <span class="badge bg-info mb-2">{{ product.category.name }}</span>
+            <h1 class="mb-3">{{ product.name }}</h1>
+            
+            <!-- Price & Rating -->
+            <div class="mb-4 d-flex align-items-center gap-3">
+                <span class="h2 text-primary mb-0">${{ product.price }}</span>
+                {% if review_summary.total_reviews > 0 %}
+                <div>
+                    <span class="text-warning">
+                        {% for i in "12345" %}
+                            {% if forloop.counter <= review_summary.average_rating %}
+                            <i class="bi bi-star-fill"></i>
+                            {% else %}
+                            <i class="bi bi-star"></i>
+                            {% endif %}
+                        {% endfor %}
+                    </span>
+                    <span class="text-muted">({{ review_summary.average_rating }}/5 - {{ review_summary.total_reviews }} reviews)</span>
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Stock Status -->
+            <div class="mb-4">
+                {% if product.stock > 0 %}
+                <span class="badge bg-success">In Stock ({{ product.stock }} available)</span>
+                {% else %}
+                <span class="badge bg-danger">Out of Stock</span>
+                {% endif %}
+            </div>
+            
+            <!-- AI-Enhanced Description -->
+            <div class="card mb-4 border-primary">
+                <div class="card-header bg-primary text-white d-flex align-items-center">
+                    <i class="bi bi-stars me-2"></i>
+                    <span>AI-Enhanced Description</span>
+                    {% if description_source == 'ai' %}
+                    <span class="badge bg-light text-dark ms-auto">Powered by Gemini</span>
+                    {% else %}
+                    <span class="badge bg-light text-dark ms-auto">Smart Description</span>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    <p class="card-text lead">{{ dynamic_description }}</p>
+                </div>
+            </div>
+            
+            <!-- Product Highlights -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <i class="bi bi-check-circle text-success me-2"></i>Key Highlights
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled mb-0">
+                        {% for highlight in highlights %}
+                        <li class="mb-2">
+                            <i class="bi bi-check2-circle text-success me-2"></i>
+                            {{ highlight|slice:"2:" }}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Purchase Form -->
+            {% if product.stock > 0 %}
+            <form method="POST" action="{% url 'purchase_product' product.id %}" class="d-flex align-items-center gap-3 mb-4">
+                {% csrf_token %}
+                <div class="input-group" style="width: 150px;">
+                    <span class="input-group-text">Qty</span>
+                    <input type="number" name="quantity" class="form-control" value="1" min="1" max="{{ product.stock }}">
+                </div>
+                {% if user.is_authenticated %}
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="bi bi-cart-plus me-2"></i>Purchase Now
+                </button>
+                {% else %}
+                <a href="{% url 'login' %}" class="btn btn-outline-primary btn-lg">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>Login to Purchase
+                </a>
+                {% endif %}
+            </form>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Review Summary Section -->
+    {% if review_summary.total_reviews > 0 %}
+    <div class="row mt-5">
+        <div class="col-12">
+            <h3 class="mb-4"><i class="bi bi-chat-quote me-2"></i>Customer Reviews</h3>
+        </div>
+        
+        <!-- AI Review Summary -->
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 border-success">
+                <div class="card-header bg-success text-white d-flex align-items-center">
+                    <i class="bi bi-robot me-2"></i>
+                    <span>AI Review Summary</span>
+                    {% if review_summary.source == 'ai' %}
+                    <span class="badge bg-light text-dark ms-auto">Gemini</span>
+                    {% else %}
+                    <span class="badge bg-light text-dark ms-auto">Smart</span>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    <!-- Sentiment Badge -->
+                    <div class="mb-3">
+                        {% if review_summary.sentiment == 'positive' %}
+                        <span class="badge bg-success"><i class="bi bi-emoji-smile me-1"></i>Positive</span>
+                        {% elif review_summary.sentiment == 'negative' %}
+                        <span class="badge bg-danger"><i class="bi bi-emoji-frown me-1"></i>Negative</span>
+                        {% else %}
+                        <span class="badge bg-warning text-dark"><i class="bi bi-emoji-neutral me-1"></i>Mixed</span>
+                        {% endif %}
+                        <span class="ms-2 text-muted">{{ review_summary.total_reviews }} reviews analyzed</span>
+                    </div>
+                    
+                    <!-- Summary -->
+                    <p class="card-text">{{ review_summary.summary }}</p>
+                    
+                    <!-- Pros -->
+                    {% if review_summary.pros %}
+                    <h6 class="text-success mt-3"><i class="bi bi-hand-thumbs-up me-1"></i>Pros</h6>
+                    <ul class="list-unstyled">
+                        {% for pro in review_summary.pros %}
+                        <li><i class="bi bi-plus-circle text-success me-2"></i>{{ pro }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                    
+                    <!-- Cons -->
+                    {% if review_summary.cons %}
+                    <h6 class="text-danger mt-3"><i class="bi bi-hand-thumbs-down me-1"></i>Cons</h6>
+                    <ul class="list-unstyled">
+                        {% for con in review_summary.cons %}
+                        <li><i class="bi bi-dash-circle text-danger me-2"></i>{{ con }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Individual Reviews -->
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-people me-2"></i>Recent Reviews
+                </div>
+                <div class="card-body">
+                    {% for review in reviews %}
+                    <div class="border-bottom pb-3 mb-3 {% if forloop.last %}border-bottom-0 pb-0 mb-0{% endif %}">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <strong>{{ review.title }}</strong>
+                                <div class="text-warning">
+                                    {% for i in "12345" %}
+                                        {% if forloop.counter <= review.rating %}
+                                        <i class="bi bi-star-fill"></i>
+                                        {% else %}
+                                        <i class="bi bi-star"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <small class="text-muted">{{ review.user.username }}</small>
+                        </div>
+                        <p class="text-muted mt-2 mb-0">{{ review.comment }}</p>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted">No reviews yet.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Back Button -->
+    <div class="mt-4">
+        <a href="{% url 'home' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>Back to Products
+        </a>
+        <a href="{% url 'smart_search' %}" class="btn btn-outline-primary">
+            <i class="bi bi-search me-2"></i>Search Products
+        </a>
+    </div>
+</div>
+{% endblock %}

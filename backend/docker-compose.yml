@@ -1,0 +1,56 @@
+# SmartShop AI E-Commerce Platform
+# Docker Compose configuration for multi-container deployment
+
+version: '3.8'
+
+services:
+  # Django Web Application
+  web:
+    build: .
+    container_name: smartshop_web
+    ports:
+      - "8000:8000"
+    environment:
+      - DEBUG=False
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - DATABASE_URL=mysql://smartshop:smartshop123@db:3306/smartshop_db
+    depends_on:
+      - db
+    volumes:
+      - static_volume:/app/staticfiles
+      - media_volume:/app/media
+    restart: unless-stopped
+
+  # MySQL Database
+  db:
+    image: mysql:8.0
+    container_name: smartshop_db
+    environment:
+      - MYSQL_DATABASE=smartshop_db
+      - MYSQL_USER=smartshop
+      - MYSQL_PASSWORD=smartshop123
+      - MYSQL_ROOT_PASSWORD=rootpassword
+    volumes:
+      - mysql_data:/var/lib/mysql
+    ports:
+      - "3307:3306"
+    restart: unless-stopped
+
+  # Nginx Reverse Proxy (Production)
+  nginx:
+    image: nginx:alpine
+    container_name: smartshop_nginx
+    ports:
+      - "80:80"
+    volumes:
+      - static_volume:/app/staticfiles
+      - media_volume:/app/media
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - web
+    restart: unless-stopped
+
+volumes:
+  mysql_data:
+  static_volume:
+  media_volume:

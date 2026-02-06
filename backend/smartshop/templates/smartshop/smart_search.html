@@ -1,0 +1,157 @@
+{% extends 'smartshop/base.html' %}
+
+{% block title %}Smart Search - SmartShop{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Search Header -->
+    <div class="row mb-4">
+        <div class="col-12 text-center">
+            <h1><i class="bi bi-search"></i> Smart Search</h1>
+            <p class="text-muted">Use natural language to find exactly what you're looking for</p>
+        </div>
+    </div>
+
+    <!-- Search Box -->
+    <div class="row justify-content-center mb-4">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-body">
+                    <form method="GET" action="{% url 'smart_search' %}">
+                        <div class="input-group input-group-lg">
+                            <span class="input-group-text bg-primary text-white">
+                                <i class="bi bi-stars"></i>
+                            </span>
+                            <input type="text" 
+                                   class="form-control" 
+                                   name="q" 
+                                   value="{{ query }}"
+                                   placeholder="Try: 'laptop under $1000' or 'fitness equipment for home'"
+                                   autofocus>
+                            <button class="btn btn-primary" type="submit">
+                                <i class="bi bi-search"></i> Search
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <!-- Example Queries -->
+                    <div class="mt-3">
+                        <small class="text-muted">Try these examples:</small>
+                        <div class="mt-2">
+                            <a href="?q=electronics+under+%24500" class="badge bg-secondary text-decoration-none me-2">electronics under $500</a>
+                            <a href="?q=books+for+beginners" class="badge bg-secondary text-decoration-none me-2">books for beginners</a>
+                            <a href="?q=fitness+equipment" class="badge bg-secondary text-decoration-none me-2">fitness equipment</a>
+                            <a href="?q=home+decor+between+%2450+and+%24200" class="badge bg-secondary text-decoration-none me-2">home decor $50-$200</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if query %}
+    <!-- AI Interpretation -->
+    {% if parsed_query %}
+    <div class="row justify-content-center mb-4">
+        <div class="col-md-8">
+            <div class="card border-info">
+                <div class="card-body">
+                    <h6 class="card-title">
+                        <i class="bi bi-robot"></i> AI Interpretation
+                        {% if parsed_query.source == 'ai' %}
+                        <span class="badge ai-badge text-white ms-2">Powered by Gemini</span>
+                        {% else %}
+                        <span class="badge bg-secondary ms-2">Basic Search</span>
+                        {% endif %}
+                    </h6>
+                    <p class="mb-2"><strong>Understanding:</strong> {{ parsed_query.interpreted_query }}</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% if parsed_query.category %}
+                        <span class="badge bg-primary"><i class="bi bi-folder"></i> {{ parsed_query.category }}</span>
+                        {% endif %}
+                        {% if parsed_query.min_price %}
+                        <span class="badge bg-success"><i class="bi bi-currency-dollar"></i> Min: ${{ parsed_query.min_price }}</span>
+                        {% endif %}
+                        {% if parsed_query.max_price %}
+                        <span class="badge bg-warning text-dark"><i class="bi bi-currency-dollar"></i> Max: ${{ parsed_query.max_price }}</span>
+                        {% endif %}
+                        {% for keyword in parsed_query.keywords %}
+                        <span class="badge bg-secondary"><i class="bi bi-tag"></i> {{ keyword }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Results Count -->
+    <div class="row mb-3">
+        <div class="col-12">
+            <h5>
+                {% if total_count > 0 %}
+                <i class="bi bi-check-circle text-success"></i> Found {{ total_count }} product{{ total_count|pluralize }}
+                {% else %}
+                <i class="bi bi-x-circle text-danger"></i> No products found
+                {% endif %}
+            </h5>
+        </div>
+    </div>
+
+    <!-- Search Results -->
+    {% if results %}
+    <div class="row">
+        {% for product in results %}
+        <div class="col-md-4 col-lg-3 mb-4">
+            <div class="card product-card h-100 shadow-sm">
+                <div class="card-body">
+                    <span class="badge bg-info category-badge mb-2">{{ product.category.name }}</span>
+                    <h5 class="card-title">{{ product.name }}</h5>
+                    <p class="card-text text-muted small">{{ product.description|truncatewords:15 }}</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="h5 text-primary mb-0">${{ product.price }}</span>
+                        {% if product.stock > 0 %}
+                        <span class="badge bg-success">In Stock</span>
+                        {% else %}
+                        <span class="badge bg-danger">Out of Stock</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-footer bg-white border-top-0">
+                    <a href="{% url 'product_detail' product.id %}" class="btn btn-outline-primary btn-sm w-100">
+                        <i class="bi bi-eye"></i> View Details
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="row">
+        <div class="col-12 text-center py-5">
+            <i class="bi bi-search display-1 text-muted"></i>
+            <h4 class="mt-3">No products match your search</h4>
+            <p class="text-muted">Try different keywords or browse our categories</p>
+            <a href="{% url 'home' %}" class="btn btn-primary">
+                <i class="bi bi-house"></i> Browse All Products
+            </a>
+        </div>
+    </div>
+    {% endif %}
+    {% else %}
+    <!-- Initial State -->
+    <div class="row">
+        <div class="col-12 text-center py-5">
+            <i class="bi bi-lightbulb display-1 text-warning"></i>
+            <h4 class="mt-3">Search smarter with AI</h4>
+            <p class="text-muted">Our AI understands natural language queries like:</p>
+            <ul class="list-unstyled">
+                <li><code>"I need a laptop under $1000"</code></li>
+                <li><code>"Show me fitness equipment for home workouts"</code></li>
+                <li><code>"Books between $10 and $30"</code></li>
+            </ul>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
